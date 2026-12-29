@@ -483,6 +483,18 @@ func parseDate(col string) (time.Time, bool) {
 }
 
 func parseCurrency(col string) (float64, bool) {
+	col = strings.TrimSpace(col)
+	negative := strings.HasPrefix(col, "(") && strings.HasSuffix(col, ")")
+	if negative {
+		col = strings.TrimSpace(col[1 : len(col)-1])
+	}
+	col = strings.TrimSpace(strings.TrimPrefix(col, *currency))
+	if negative {
+		if strings.HasPrefix(col, "-") || strings.HasPrefix(col, "+") {
+			return 0, false
+		}
+		col = "-" + col
+	}
 	f, err := strconv.ParseFloat(col, 64)
 	return f, err == nil
 }
